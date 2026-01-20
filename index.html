@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visited Countries Map</title>
+    <title>Tour Map with Pins</title>
     <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"></script>
@@ -13,6 +13,7 @@
             margin: 0;
             padding: 0;
             font-family: Arial, sans-serif;
+            background-color: #2e2448;
         }
         #chartdiv {
             width: 100%;
@@ -43,38 +44,57 @@
 
             polygonSeries.mapPolygons.template.setAll({
                 tooltipText: "{name}",
-                toggleKey: "active",
-                interactive: true,
-                fill: am5.color(0xcccccc)
+                interactive: false,
+                fill: am5.color(0xe87637),
+                strokeWidth: 0.5,
+                stroke: am5.color(0x2e2448)
             });
 
-            polygonSeries.mapPolygons.template.states.create("hover", {
-                fill: am5.color(0x677935)
-            });
+            // Create pin series
+            var pointSeries = chart.series.push(
+                am5map.MapPointSeries.new(root, {})
+            );
 
-            polygonSeries.mapPolygons.template.states.create("active", {
-                fill: am5.color(0x8B4513)
-            });
-
-            var visitedCountries = [];
-
-            polygonSeries.mapPolygons.template.on("active", function(active, target) {
-                if (active) {
-                    if (!visitedCountries.includes(target.dataItem.dataContext.id)) {
-                        visitedCountries.push(target.dataItem.dataContext.id);
-                    }
-                } else {
-                    var index = visitedCountries.indexOf(target.dataItem.dataContext.id);
-                    if (index > -1) {
-                        visitedCountries.splice(index, 1);
-                    }
-                }
-            });
-
-            chart.chartContainer.get("background").events.on("click", function() {
-                polygonSeries.mapPolygons.each(function(polygon) {
-                    polygon.set("active", false);
+            pointSeries.bullets.push(function() {
+                var circle = am5.Circle.new(root, {
+                    radius: 8,
+                    fill: am5.color(0x2e2448),
+                    stroke: am5.color(0xffffff),
+                    strokeWidth: 2,
+                    tooltipText: "{title}"
                 });
+
+                return am5.Bullet.new(root, {
+                    sprite: circle
+                });
+            });
+
+            // Pre-loaded performance locations
+            var tourLocations = [
+                { latitude: 39.8283, longitude: -98.5795, title: "United States" },
+                { latitude: 56.1304, longitude: -106.3468, title: "Canada" },
+                { latitude: 23.6345, longitude: -102.5528, title: "Mexico" },
+                { latitude: 25.0343, longitude: -77.3963, title: "Bahamas" },
+                { latitude: 18.5601, longitude: -68.3725, title: "Punta Cana, Dominican Republic" },
+                { latitude: 53.3498, longitude: -6.2603, title: "Dublin, Ireland" },
+                { latitude: 51.5074, longitude: -0.1278, title: "London, England" },
+                { latitude: 52.4862, longitude: -1.8904, title: "Birmingham, England" },
+                { latitude: 50.8503, longitude: 4.3517, title: "Brussels, Belgium" },
+                { latitude: 44.7866, longitude: 20.4489, title: "Belgrade, Serbia" },
+                { latitude: 13.7563, longitude: 100.5018, title: "Bangkok, Thailand" },
+                { latitude: 32.0853, longitude: 34.7818, title: "Tel Aviv, Israel" }
+            ];
+
+            var pins = tourLocations.map(loc => ({
+                geometry: { type: "Point", coordinates: [loc.longitude, loc.latitude] },
+                title: loc.title
+            }));
+
+            pointSeries.data.setAll(pins);
+
+            chart.chartContainer.get("background").setAll({
+                fill: am5.color(0x2e2448),
+                fillOpacity: 1
             });
 
         });
